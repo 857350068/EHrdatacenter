@@ -1,0 +1,837 @@
+openapi: 3.0.3
+info:
+  title: HR Data Center API
+  version: 1.0.0
+  description: 人力资源数据中心接口文档（答辩与联调版）
+servers:
+  - url: http://192.168.116.131:8080/api
+    description: VM主节点后端地址
+tags:
+  - name: 认证与系统
+  - name: 员工管理
+  - name: 分析中心
+  - name: 预警中心
+  - name: 规则模型
+  - name: 报表中心
+paths:
+  /auth/login:
+    post:
+      tags: [认证与系统]
+      summary: 用户登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseToken'
+  /auth/register:
+    post:
+      tags: [认证与系统]
+      summary: 用户注册
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+  /auth/logout:
+    post:
+      tags: [认证与系统]
+      summary: 退出登录
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 退出成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+  /system/runtime/profile:
+    get:
+      tags: [认证与系统]
+      summary: 获取运行模式信息
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 运行模式信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseRuntimeProfile'
+
+  /hr/employee/page:
+    get:
+      tags: [员工管理]
+      summary: 员工分页查询
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: pageNum
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: pageSize
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: keyword
+          schema: { type: string }
+        - in: query
+          name: deptId
+          schema: { type: integer }
+        - in: query
+          name: employmentStatus
+          schema: { type: string, enum: [ONBOARD, PROBATION, LEAVE] }
+      responses:
+        '200':
+          description: 分页结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseEmployeePage'
+  /hr/employee:
+    post:
+      tags: [员工管理]
+      summary: 新增员工
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeCreateRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+  /hr/employee/{id}:
+    put:
+      tags: [员工管理]
+      summary: 更新员工
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeUpdateRequest'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+  /hr/employee/import:
+    post:
+      tags: [员工管理]
+      summary: 批量导入员工
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: 导入结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseImportResult'
+  /hr/employee/{id}/leave:
+    post:
+      tags: [员工管理]
+      summary: 员工离职办理
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeLeaveRequest'
+      responses:
+        '200':
+          description: 办理成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+
+  /analytics/dashboard/overview:
+    get:
+      tags: [分析中心]
+      summary: 首页看板总览
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 看板数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseDashboardOverview'
+  /analytics/org-efficiency:
+    get:
+      tags: [分析中心]
+      summary: 组织效能分析
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: deptId
+          schema: { type: integer }
+        - in: query
+          name: period
+          schema: { type: string, example: "2026-04" }
+      responses:
+        '200':
+          description: 组织效能结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseOrgEfficiency'
+  /analytics/talent-pipeline:
+    get:
+      tags: [分析中心]
+      summary: 人才梯队分析
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: deptId
+          schema: { type: integer }
+      responses:
+        '200':
+          description: 人才梯队结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseTalentPipeline'
+  /analytics/salary-structure:
+    get:
+      tags: [分析中心]
+      summary: 薪酬结构分析
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: salaryMonth
+          schema: { type: string, example: "2026-04" }
+      responses:
+        '200':
+          description: 薪酬分析结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseSalaryStructure'
+
+  /warning/list:
+    get:
+      tags: [预警中心]
+      summary: 预警列表
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: pageNum
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: pageSize
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: warningType
+          schema: { type: string, enum: [TURNOVER, VACANCY, COST] }
+        - in: query
+          name: riskLevel
+          schema: { type: string, enum: [HIGH, MIDDLE, LOW] }
+        - in: query
+          name: status
+          schema: { type: string, enum: [OPEN, PROCESSING, CLOSED] }
+      responses:
+        '200':
+          description: 分页结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseWarningPage'
+  /warning/{id}/handle:
+    post:
+      tags: [预警中心]
+      summary: 处理预警
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WarningHandleRequest'
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+
+  /rule/page:
+    get:
+      tags: [规则模型]
+      summary: 规则分页查询
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 规则列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseRulePage'
+  /rule:
+    post:
+      tags: [规则模型]
+      summary: 新增规则
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleCreateRequest'
+      responses:
+        '200':
+          description: 新增成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+  /rule/publish:
+    post:
+      tags: [规则模型]
+      summary: 发布规则版本
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RulePublishRequest'
+      responses:
+        '200':
+          description: 发布成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+  /model/page:
+    get:
+      tags: [规则模型]
+      summary: 模型分页查询
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 模型列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseModelPage'
+  /model/activate:
+    post:
+      tags: [规则模型]
+      summary: 激活模型版本
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelActivateRequest'
+      responses:
+        '200':
+          description: 激活成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+
+  /report/template/page:
+    get:
+      tags: [报表中心]
+      summary: 报表模板分页
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 模板分页
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseReportTemplatePage'
+  /report/template:
+    post:
+      tags: [报表中心]
+      summary: 新增报表模板
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportTemplateCreateRequest'
+      responses:
+        '200':
+          description: 新增成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+  /report/generate:
+    post:
+      tags: [报表中心]
+      summary: 触发报表生成
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportGenerateRequest'
+      responses:
+        '200':
+          description: 已提交任务
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+  /report/instance/page:
+    get:
+      tags: [报表中心]
+      summary: 报表实例分页
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 报表实例结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseReportInstancePage'
+  /report/export/{id}:
+    get:
+      tags: [报表中心]
+      summary: 导出报表
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: 导出成功
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiResponseObject:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: success }
+        data: { type: object, nullable: true }
+        traceId: { type: string, example: 3f4f7a2b }
+    ApiResponseToken:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                token: { type: string }
+                tokenType: { type: string, example: Bearer }
+                expiresIn: { type: integer, example: 7200000 }
+    ApiResponseRuntimeProfile:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                modeName: { type: string }
+                modeDesc: { type: string }
+                activeProfiles: { type: string }
+                dataSourceMode: { type: string, example: 真实Hive }
+                dataSyncEnabled: { type: boolean }
+    ApiResponseEmployeePage:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PageEmployee'
+    ApiResponseWarningPage:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PageWarning'
+    ApiResponseRulePage:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PageRule'
+    ApiResponseModelPage:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PageModel'
+    ApiResponseReportTemplatePage:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PageReportTemplate'
+    ApiResponseReportInstancePage:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PageReportInstance'
+    ApiResponseImportResult:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                total: { type: integer }
+                successCount: { type: integer }
+                failCount: { type: integer }
+                failRows:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      rowNum: { type: integer }
+                      reason: { type: string }
+    ApiResponseDashboardOverview:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                totalEmployees: { type: integer }
+                onboardThisMonth: { type: integer }
+                leaveThisMonth: { type: integer }
+                turnoverRate: { type: number, format: double }
+                highRiskCount: { type: integer }
+    ApiResponseOrgEfficiency:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrgEfficiencyItem'
+    ApiResponseTalentPipeline:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/TalentPipelineItem'
+    ApiResponseSalaryStructure:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseObject'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/SalaryStructureItem'
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, example: admin }
+        password: { type: string, example: "123456" }
+    RegisterRequest:
+      type: object
+      required: [username, password, mobile]
+      properties:
+        username: { type: string }
+        password: { type: string }
+        mobile: { type: string }
+        email: { type: string }
+    EmployeeCreateRequest:
+      type: object
+      required: [empNo, name, deptId, hireDate, employmentStatus]
+      properties:
+        empNo: { type: string }
+        name: { type: string }
+        gender: { type: string }
+        mobile: { type: string }
+        email: { type: string }
+        deptId: { type: integer }
+        positionId: { type: integer }
+        hireDate: { type: string, format: date }
+        employmentStatus: { type: string, enum: [ONBOARD, PROBATION, LEAVE] }
+    EmployeeUpdateRequest:
+      allOf:
+        - $ref: '#/components/schemas/EmployeeCreateRequest'
+    EmployeeLeaveRequest:
+      type: object
+      required: [leaveDate, leaveReason]
+      properties:
+        leaveDate: { type: string, format: date }
+        leaveReason: { type: string }
+        leaveType: { type: string, example: VOLUNTARY }
+    WarningHandleRequest:
+      type: object
+      required: [status, handleResult]
+      properties:
+        status: { type: string, enum: [PROCESSING, CLOSED] }
+        handleResult: { type: string }
+    RuleCreateRequest:
+      type: object
+      required: [ruleCode, ruleName, ruleType]
+      properties:
+        ruleCode: { type: string }
+        ruleName: { type: string }
+        ruleType: { type: string }
+    RulePublishRequest:
+      type: object
+      required: [ruleId, versionNo, configJson]
+      properties:
+        ruleId: { type: integer }
+        versionNo: { type: string, example: v1.1 }
+        configJson: { type: string }
+        changeNote: { type: string }
+    ModelActivateRequest:
+      type: object
+      required: [modelCode, versionNo]
+      properties:
+        modelCode: { type: string }
+        versionNo: { type: string }
+    ReportTemplateCreateRequest:
+      type: object
+      required: [templateCode, templateName, reportType]
+      properties:
+        templateCode: { type: string }
+        templateName: { type: string }
+        reportType: { type: string }
+        configJson: { type: string }
+    ReportGenerateRequest:
+      type: object
+      required: [templateId, periodStart, periodEnd]
+      properties:
+        templateId: { type: integer }
+        periodStart: { type: string, format: date }
+        periodEnd: { type: string, format: date }
+        triggerType: { type: string, enum: [MANUAL, SCHEDULE] }
+    EmployeeItem:
+      type: object
+      properties:
+        id: { type: integer }
+        empNo: { type: string }
+        name: { type: string }
+        deptId: { type: integer }
+        deptName: { type: string }
+        employmentStatus: { type: string }
+        hireDate: { type: string, format: date }
+    WarningItem:
+      type: object
+      properties:
+        id: { type: integer }
+        warningNo: { type: string }
+        warningType: { type: string }
+        riskLevel: { type: string }
+        score: { type: number, format: double }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+    RuleItem:
+      type: object
+      properties:
+        id: { type: integer }
+        ruleCode: { type: string }
+        ruleName: { type: string }
+        ruleType: { type: string }
+        currentVersion: { type: string }
+        status: { type: string }
+    ModelItem:
+      type: object
+      properties:
+        id: { type: integer }
+        modelCode: { type: string }
+        modelName: { type: string }
+        versionNo: { type: string }
+        status: { type: string }
+    ReportTemplateItem:
+      type: object
+      properties:
+        id: { type: integer }
+        templateCode: { type: string }
+        templateName: { type: string }
+        reportType: { type: string }
+        status: { type: integer }
+    ReportInstanceItem:
+      type: object
+      properties:
+        id: { type: integer }
+        reportName: { type: string }
+        status: { type: string }
+        generatedAt: { type: string, format: date-time }
+    OrgEfficiencyItem:
+      type: object
+      properties:
+        deptId: { type: integer }
+        deptName: { type: string }
+        employeeCount: { type: integer }
+        avgSalary: { type: number, format: double }
+        avgPerformanceScore: { type: number, format: double }
+        efficiencyScore: { type: number, format: double }
+    TalentPipelineItem:
+      type: object
+      properties:
+        deptId: { type: integer }
+        deptName: { type: string }
+        totalEmployeeCount: { type: integer }
+        highEducationRatio: { type: number, format: double }
+        highPerfRatio: { type: number, format: double }
+    SalaryStructureItem:
+      type: object
+      properties:
+        deptId: { type: integer }
+        deptName: { type: string }
+        salaryMonth: { type: string }
+        avgSalary: { type: number, format: double }
+        minSalary: { type: number, format: double }
+        maxSalary: { type: number, format: double }
+    PageEmployee:
+      type: object
+      properties:
+        pageNum: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/EmployeeItem' }
+    PageWarning:
+      type: object
+      properties:
+        pageNum: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/WarningItem' }
+    PageRule:
+      type: object
+      properties:
+        pageNum: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/RuleItem' }
+    PageModel:
+      type: object
+      properties:
+        pageNum: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/ModelItem' }
+    PageReportTemplate:
+      type: object
+      properties:
+        pageNum: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/ReportTemplateItem' }
+    PageReportInstance:
+      type: object
+      properties:
+        pageNum: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/ReportInstanceItem' }

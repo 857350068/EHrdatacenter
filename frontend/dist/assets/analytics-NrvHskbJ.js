@@ -1,0 +1,1 @@
+import{h as t}from"./request-LfdXqTXY.js";function a(){return t.get("/analytics/dashboard/overview")}function r(){return t.get("/analytics/org-efficiency")}function e(){return t.get("/analytics/talent-pipeline")}function i(){return t.get("/analytics/salary-structure")}function s(){return t.get("/analytics/warning")}export{a as d,r as o,i as s,e as t,s as w};

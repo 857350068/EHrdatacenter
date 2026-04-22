@@ -1,0 +1,1 @@
+import{_ as t,c as n,h as o,o as r}from"./index-BA7AdFSb.js";const s={},c={style:{padding:"40px","text-align":"center"}};function a(d,e){return r(),n("div",c,[...e[0]||(e[0]=[o("h2",null,"403 无权限访问",-1)])])}const _=t(s,[["render",a]]);export{_ as default};
